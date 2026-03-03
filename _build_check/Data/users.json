@@ -1,0 +1,23 @@
+[
+  {
+    "Username": "admin",
+    "Password": "1234",
+    "Role": "Admin",
+    "FullName": "\u05DE\u05E0\u05D4\u05DC \u05DE\u05E2\u05E8\u05DB\u05EA",
+    "Email": "admin@company.local"
+  },
+  {
+    "Username": "viewer",
+    "Password": "1234",
+    "Role": "Viewer",
+    "FullName": "\u05DE\u05E9\u05EA\u05DE\u05E9 \u05E6\u05E4\u05D9\u05D9\u05D4",
+    "Email": "viewer@company.local"
+  },
+  {
+    "Username": "moshe",
+    "Password": "1234",
+    "Role": "Viewer",
+    "FullName": null,
+    "Email": null
+  }
+]

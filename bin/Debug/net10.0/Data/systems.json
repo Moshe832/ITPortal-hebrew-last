@@ -1,0 +1,17 @@
+[
+  {
+    "Id": "9693ef5c-919a-45a3-9f91-a664369a9e49",
+    "Name": "mohe",
+    "Description": "s",
+    "Status": "Maintenance",
+    "Icon": "\uD83D\uDDA5\uFE0F",
+    "Servers": [
+      {
+        "Name": "a",
+        "IpAddress": "a",
+        "Role": "a",
+        "OS": "a"
+      }
+    ]
+  }
+]

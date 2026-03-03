@@ -1,0 +1,33 @@
+@page
+@model ToolsModel
+@{
+    ViewData["Title"] = "כלים";
+}
+
+<div class="page-header">
+    <h1>🔧 כלים</h1>
+    <p>גישה מהירה לכלי IT פנימיים וחיצוניים, כלי עזר ופורטלים.</p>
+</div>
+
+@foreach (var group in Model.ToolGroups)
+{
+    <div class="tool-group">
+        <h2 class="tool-group-title">@group.GroupName</h2>
+        <div class="tools-grid">
+            @foreach (var tool in group.Tools)
+            {
+                <a href="@tool.Url" class="tool-card" target="@(tool.External ? "_blank" : "_self")" rel="@(tool.External ? "noopener noreferrer" : "")">
+                    <div class="tool-icon">@tool.Icon</div>
+                    <div class="tool-info">
+                        <h3>@tool.Name</h3>
+                        <p>@tool.Description</p>
+                    </div>
+                    @if (tool.External)
+                    {
+                        <span class="tool-ext-badge">↗</span>
+                    }
+                </a>
+            }
+        </div>
+    </div>
+}

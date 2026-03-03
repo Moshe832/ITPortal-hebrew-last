@@ -1,0 +1,36 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "כניסה";
+    Layout = "_Layout";
+}
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-logo">⚙</div>
+        <h1>כניסה לפורטל IT</h1>
+        <p class="login-sub">הזן את פרטי הכניסה שלך.</p>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-error">⚠️ @Model.ErrorMessage</div>
+        }
+
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="username">שם משתמש</label>
+                <input type="text" id="username" name="Username" class="form-control"
+                       placeholder="הזן שם משתמש" value="@Model.Username" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+                <label for="password">סיסמה</label>
+                <input type="password" id="password" name="Password" class="form-control"
+                       placeholder="הזן סיסמה" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn-login">כניסה</button>
+        </form>
+
+        <p class="login-hint">זקוק לגישה? פנה לצוות ה-IT.</p>
+    </div>
+</div>

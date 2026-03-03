@@ -1,0 +1,478 @@
+@page
+@model AdminModel
+@{
+    ViewData["Title"] = "לוח ניהול";
+}
+
+<div class="admin-header">
+    <div>
+        <h1>⚙️ לוח ניהול</h1>
+        <p>ניהול כל תוכן הפורטל — מערכות, מדריכים, כלים, ניטור, אנשי קשר ומשתמשים.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">✅ @Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">⚠️ @Model.ErrorMessage</div>
+}
+
+<div class="admin-tabs">
+    <button class="tab-btn active" onclick="showTab('systems', this)">🗄️ מערכות</button>
+    <button class="tab-btn" onclick="showTab('guides', this)">📋 מדריכים</button>
+    <button class="tab-btn" onclick="showTab('tools', this)">🔧 כלים</button>
+    <button class="tab-btn" onclick="showTab('monitoring', this)">📡 ניטור</button>
+    <button class="tab-btn" onclick="showTab('contacts', this)">👥 צוות IT</button>
+    <button class="tab-btn" onclick="showTab('users', this)">🔐 משתמשים</button>
+</div>
+
+<!-- ===== מערכות ===== -->
+<div id="tab-systems" class="tab-content active">
+    <div class="section-toolbar">
+        <h2>מערכות</h2>
+        <button class="btn-add" onclick="showModal('modal-add-system')">+ הוסף מערכת</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>אייקון</th><th>שם</th><th>סטטוס</th><th>שרתים</th><th>פעולות</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Systems)
+                {
+                    <tr>
+                        <td>@s.Icon</td>
+                        <td><strong>@s.Name</strong><br/><small class="muted">@s.Description</small></td>
+                        <td><span class="badge badge-@s.StatusClass">@s.Status</span></td>
+                        <td>@s.Servers.Count שרתים</td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editSystem('@s.Id','@Html.Raw(s.Name.Replace("'","\\\'"))','@Html.Raw(s.Description.Replace("'","\\\'"))','@s.Status','@s.Icon','@string.Join("|", s.Servers.Select(sv => $"{sv.Name},{sv.Domain},{sv.IpAddress},{sv.Role},{sv.OS}"))' )">ערוך</button>
+                            <form method="post" asp-page-handler="DeleteSystem" style="display:inline" onsubmit="return confirm('למחוק מערכת זו?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="btn-delete">מחק</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== מדריכים ===== -->
+<div id="tab-guides" class="tab-content">
+    <div class="section-toolbar">
+        <h2>מדריכים</h2>
+        <button class="btn-add" onclick="showModal('modal-add-guide')">+ הוסף מדריך</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>כותרת</th><th>קטגוריה</th><th>רמה</th><th>שלבים</th><th>פעולות</th></tr></thead>
+            <tbody>
+                @foreach (var g in Model.Guides)
+                {
+                    <tr>
+                        <td><strong>@g.Title</strong><br/><small class="muted">@g.Author · @g.LastUpdated</small></td>
+                        <td>@g.Category</td>
+                        <td><span class="guide-difficulty difficulty-@g.DifficultyClass">@g.Difficulty</span></td>
+                        <td>@g.Steps.Count שלבים</td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editGuide('@g.Id','@Html.Raw(g.Title.Replace("'","\\\'"))','@Html.Raw(g.Category.Replace("'","\\\'"))','@Html.Raw(g.Summary.Replace("'","\\\'"))','@g.Difficulty','@g.EstimatedTime','@g.Author','@g.LastUpdated','@Html.Raw(string.Join("||", g.Steps.Select(st => st.Replace("'","\\\'"))).Replace("\n",""))')">ערוך</button>
+                            <form method="post" asp-page-handler="DeleteGuide" style="display:inline" onsubmit="return confirm('למחוק מדריך זה?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@g.Id" />
+                                <button type="submit" class="btn-delete">מחק</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== כלים ===== -->
+<div id="tab-tools" class="tab-content">
+    <div class="section-toolbar">
+        <h2>כלים</h2>
+        <button class="btn-add" onclick="showModal('modal-add-tool')">+ הוסף כלי</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>אייקון</th><th>שם</th><th>קבוצה</th><th>קישור</th><th>חיצוני</th><th>פעולות</th></tr></thead>
+            <tbody>
+                @foreach (var t in Model.Tools)
+                {
+                    <tr>
+                        <td>@t.Icon</td>
+                        <td><strong>@t.Name</strong><br/><small class="muted">@t.Description</small></td>
+                        <td>@t.GroupName</td>
+                        <td><code>@t.Url</code></td>
+                        <td>@(t.External ? "✅" : "—")</td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editTool('@t.Id','@Html.Raw(t.Name.Replace("'","\\\'"))','@Html.Raw(t.GroupName.Replace("'","\\\'"))','@Html.Raw(t.Description.Replace("'","\\\'"))','@Html.Raw(t.Url.Replace("'","\\\'"))','@t.Icon','@t.External.ToString().ToLower()')">ערוך</button>
+                            <form method="post" asp-page-handler="DeleteTool" style="display:inline" onsubmit="return confirm('למחוק כלי זה?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@t.Id" />
+                                <button type="submit" class="btn-delete">מחק</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== ניטור ===== -->
+<div id="tab-monitoring" class="tab-content">
+    <div class="section-toolbar">
+        <h2>קישורי ניטור</h2>
+        <button class="btn-add" onclick="showModal('modal-add-monitoring')">+ הוסף קישור</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>אייקון</th><th>שם</th><th>קטגוריה</th><th>קישור</th><th>פעולות</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.MonitoringLinks)
+                {
+                    <tr>
+                        <td>@m.Icon</td>
+                        <td><strong>@m.Name</strong><br/><small class="muted">@m.Description</small></td>
+                        <td>@m.Category</td>
+                        <td><code>@m.Url</code></td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editMonitoring('@m.Id','@Html.Raw(m.Name.Replace("'","\\\'"))','@Html.Raw(m.Category.Replace("'","\\\'"))','@Html.Raw(m.Description.Replace("'","\\\'"))','@Html.Raw(m.Url.Replace("'","\\\'"))','@m.Icon')">ערוך</button>
+                            <form method="post" asp-page-handler="DeleteMonitoring" style="display:inline" onsubmit="return confirm('למחוק קישור זה?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@m.Id" />
+                                <button type="submit" class="btn-delete">מחק</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== צוות IT ===== -->
+<div id="tab-contacts" class="tab-content">
+    <div class="section-toolbar">
+        <h2>אנשי קשר</h2>
+        <button class="btn-add" onclick="showModal('modal-add-contact')">+ הוסף איש קשר</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>אייקון</th><th>שם</th><th>תפקיד</th><th>טלפון</th><th>אימייל</th><th>פעולות</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Contacts)
+                {
+                    <tr>
+                        <td>@c.Icon</td>
+                        <td><strong>@c.Name</strong><br/><small class="muted">@c.Specialty</small></td>
+                        <td>@c.Role</td>
+                        <td>@c.Phone</td>
+                        <td>@c.Email</td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editContact('@c.Id','@Html.Raw(c.Name.Replace("'","\\\'"))','@Html.Raw(c.Role.Replace("'","\\\'"))','@c.Phone','@c.Email','@c.Teams','@c.Icon','@Html.Raw(c.Specialty.Replace("'","\\\'"))')">ערוך</button>
+                            <form method="post" asp-page-handler="DeleteContact" style="display:inline" onsubmit="return confirm('למחוק איש קשר זה?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <button type="submit" class="btn-delete">מחק</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== משתמשים ===== -->
+<div id="tab-users" class="tab-content">
+    <div class="section-toolbar">
+        <h2>משתמשי מערכת</h2>
+        <button class="btn-add" onclick="showModal('modal-add-user')">+ הוסף משתמש</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>שם משתמש</th><th>שם מלא</th><th>אימייל</th><th>תפקיד</th><th>פעולות</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    <tr>
+                        <td><strong>@(u.Username ?? "")</strong></td>
+                        <td>@(u.FullName ?? "")</td>
+                        <td>@(u.Email ?? "")</td>
+                        <td><span class="badge @((u.Role ?? "") == "Admin" ? "badge-red" : "badge-green")">@(u.Role ?? "")</span></td>
+                        <td class="actions">
+                            <button class="btn-edit" onclick="editUser('@(u.Username ?? "")','@Html.Raw((u.FullName ?? string.Empty).Replace("'","\\\'"))','@(u.Email ?? "")','@(u.Role ?? "")')">ערוך</button>
+                            <form method="post" asp-page-handler="DeleteUser" style="display:inline" onsubmit="return confirm('למחוק משתמש זה?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.Username" />
+                                <button type="submit" class="btn-delete">מחק</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== מודלים ===== -->
+
+<!-- מערכת -->
+<div id="modal-add-system" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-system')">
+    <div class="modal">
+        <div class="modal-header"><h3 id="system-modal-title">הוסף מערכת</h3><button onclick="closeModal('modal-add-system')">✕</button></div>
+        <form method="post" asp-page-handler="SaveSystem">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="sys-id" />
+            <div class="form-row">
+                <div class="form-group"><label>שם</label><input name="Name" id="sys-name" class="form-control" required /></div>
+                <div class="form-group"><label>אייקון</label><input name="Icon" id="sys-icon" class="form-control" value="🖥️" /></div>
+            </div>
+            <div class="form-group"><label>תיאור</label><textarea name="Description" id="sys-desc" class="form-control" rows="2"></textarea></div>
+            <div class="form-group">
+                <label>סטטוס</label>
+                <select name="Status" id="sys-status" class="form-control">
+                    <option value="Operational">פעיל</option>
+                    <option value="Maintenance">תחזוקה</option>
+                    <option value="Degraded">תקלה</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>שרתים <small>(שורה לכל שרת: שם,דומיין,IP,תפקיד,מערכת הפעלה)</small></label>
+                <textarea name="ServersRaw" id="sys-servers" class="form-control" rows="4" placeholder="DC01,company.local,10.0.0.1,Primary DC,Windows Server 2022"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal('modal-add-system')" class="btn-cancel">ביטול</button>
+                <button type="submit" class="btn-save">שמור מערכת</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- מדריך -->
+<div id="modal-add-guide" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-guide')">
+    <div class="modal">
+        <div class="modal-header"><h3 id="guide-modal-title">הוסף מדריך</h3><button onclick="closeModal('modal-add-guide')">✕</button></div>
+        <form method="post" asp-page-handler="SaveGuide">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="guide-id" />
+            <div class="form-row">
+                <div class="form-group"><label>כותרת</label><input name="Title" id="guide-title" class="form-control" required /></div>
+                <div class="form-group"><label>קטגוריה</label><input name="Category" id="guide-category" class="form-control" /></div>
+            </div>
+            <div class="form-group"><label>תקציר</label><textarea name="Summary" id="guide-summary" class="form-control" rows="2"></textarea></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>רמת קושי</label>
+                    <select name="Difficulty" id="guide-difficulty" class="form-control">
+                        <option value="Beginner">מתחיל</option>
+                        <option value="Intermediate">בינוני</option>
+                        <option value="Advanced">מתקדם</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>זמן משוער</label><input name="EstimatedTime" id="guide-time" class="form-control" placeholder="15 דקות" /></div>
+                <div class="form-group"><label>מחבר</label><input name="Author" id="guide-author" class="form-control" /></div>
+            </div>
+            <div class="form-group">
+                <label>שלבים <small>(שורה לכל שלב)</small></label>
+                <textarea name="StepsRaw" id="guide-steps" class="form-control" rows="5"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal('modal-add-guide')" class="btn-cancel">ביטול</button>
+                <button type="submit" class="btn-save">שמור מדריך</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- כלי -->
+<div id="modal-add-tool" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-tool')">
+    <div class="modal">
+        <div class="modal-header"><h3 id="tool-modal-title">הוסף כלי</h3><button onclick="closeModal('modal-add-tool')">✕</button></div>
+        <form method="post" asp-page-handler="SaveTool">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="tool-id" />
+            <div class="form-row">
+                <div class="form-group"><label>שם</label><input name="Name" id="tool-name" class="form-control" required /></div>
+                <div class="form-group"><label>קבוצה</label><input name="GroupName" id="tool-group" class="form-control" /></div>
+                <div class="form-group"><label>אייקון</label><input name="Icon" id="tool-icon" class="form-control" value="🔧" /></div>
+            </div>
+            <div class="form-group"><label>תיאור</label><input name="Description" id="tool-desc" class="form-control" /></div>
+            <div class="form-group"><label>קישור</label><input name="Url" id="tool-url" class="form-control" /></div>
+            <div class="form-group checkbox-group">
+                <label><input type="checkbox" name="External" id="tool-external" value="true" /> קישור חיצוני</label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal('modal-add-tool')" class="btn-cancel">ביטול</button>
+                <button type="submit" class="btn-save">שמור כלי</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ניטור -->
+<div id="modal-add-monitoring" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-monitoring')">
+    <div class="modal">
+        <div class="modal-header"><h3 id="mon-modal-title">הוסף קישור ניטור</h3><button onclick="closeModal('modal-add-monitoring')">✕</button></div>
+        <form method="post" asp-page-handler="SaveMonitoring">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="mon-id" />
+            <div class="form-row">
+                <div class="form-group"><label>שם</label><input name="Name" id="mon-name" class="form-control" required /></div>
+                <div class="form-group"><label>קטגוריה</label><input name="Category" id="mon-category" class="form-control" /></div>
+                <div class="form-group"><label>אייקון</label><input name="Icon" id="mon-icon" class="form-control" value="📊" /></div>
+            </div>
+            <div class="form-group"><label>תיאור</label><input name="Description" id="mon-desc" class="form-control" /></div>
+            <div class="form-group"><label>קישור</label><input name="Url" id="mon-url" class="form-control" required /></div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal('modal-add-monitoring')" class="btn-cancel">ביטול</button>
+                <button type="submit" class="btn-save">שמור קישור</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- איש קשר -->
+<div id="modal-add-contact" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-contact')">
+    <div class="modal">
+        <div class="modal-header"><h3 id="contact-modal-title">הוסף איש קשר</h3><button onclick="closeModal('modal-add-contact')">✕</button></div>
+        <form method="post" asp-page-handler="SaveContact">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="contact-id" />
+            <div class="form-row">
+                <div class="form-group"><label>שם מלא</label><input name="Name" id="contact-name" class="form-control" required /></div>
+                <div class="form-group"><label>אייקון</label><input name="Icon" id="contact-icon" class="form-control" value="👤" /></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>תפקיד</label><input name="Role" id="contact-role" class="form-control" /></div>
+                <div class="form-group"><label>התמחות</label><input name="Specialty" id="contact-specialty" class="form-control" /></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>טלפון</label><input name="Phone" id="contact-phone" class="form-control" placeholder="050-0000000" /></div>
+                <div class="form-group"><label>אימייל</label><input name="Email" id="contact-email" class="form-control" type="email" /></div>
+            </div>
+            <div class="form-group"><label>Teams (שם משתמש)</label><input name="Teams" id="contact-teams" class="form-control" placeholder="firstname.lastname" /></div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal('modal-add-contact')" class="btn-cancel">ביטול</button>
+                <button type="submit" class="btn-save">שמור איש קשר</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- משתמש -->
+<div id="modal-add-user" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-user')">
+    <div class="modal">
+        <div class="modal-header"><h3 id="user-modal-title">הוסף משתמש</h3><button onclick="closeModal('modal-add-user')">✕</button></div>
+        <form method="post" asp-page-handler="SaveUser">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="user-id" />
+            <div class="form-row">
+                <div class="form-group"><label>שם משתמש</label><input name="Username" id="user-username" class="form-control" required /></div>
+                <div class="form-group">
+                    <label>תפקיד</label>
+                    <select name="Role" id="user-role" class="form-control">
+                        <option value="Viewer">Viewer</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>שם מלא</label><input name="FullName" id="user-fullname" class="form-control" /></div>
+                <div class="form-group"><label>אימייל</label><input name="Email" id="user-email" class="form-control" type="email" /></div>
+            </div>
+            <div class="form-group"><label>סיסמה <small id="user-pass-hint">(חובה למשתמש חדש)</small></label><input name="Password" id="user-password" class="form-control" type="password" /></div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal('modal-add-user')" class="btn-cancel">ביטול</button>
+                <button type="submit" class="btn-save">שמור משתמש</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+}
+function showModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+
+function editSystem(id, name, desc, status, icon, serversRaw) {
+    document.getElementById('system-modal-title').textContent = 'ערוך מערכת';
+    document.getElementById('sys-id').value = id;
+    document.getElementById('sys-name').value = name;
+    document.getElementById('sys-desc').value = desc;
+    document.getElementById('sys-status').value = status;
+    document.getElementById('sys-icon').value = icon;
+    document.getElementById('sys-servers').value = serversRaw ? serversRaw.split('|').join('\n') : '';
+    showModal('modal-add-system');
+}
+function editGuide(id, title, category, summary, difficulty, time, author, updated, stepsRaw) {
+    document.getElementById('guide-modal-title').textContent = 'ערוך מדריך';
+    document.getElementById('guide-id').value = id;
+    document.getElementById('guide-title').value = title;
+    document.getElementById('guide-category').value = category;
+    document.getElementById('guide-summary').value = summary;
+    document.getElementById('guide-difficulty').value = difficulty;
+    document.getElementById('guide-time').value = time;
+    document.getElementById('guide-author').value = author;
+    document.getElementById('guide-steps').value = stepsRaw ? stepsRaw.split('||').join('\n') : '';
+    showModal('modal-add-guide');
+}
+function editTool(id, name, group, desc, url, icon, external) {
+    document.getElementById('tool-modal-title').textContent = 'ערוך כלי';
+    document.getElementById('tool-id').value = id;
+    document.getElementById('tool-name').value = name;
+    document.getElementById('tool-group').value = group;
+    document.getElementById('tool-desc').value = desc;
+    document.getElementById('tool-url').value = url;
+    document.getElementById('tool-icon').value = icon;
+    document.getElementById('tool-external').checked = external === 'true';
+    showModal('modal-add-tool');
+}
+function editMonitoring(id, name, category, desc, url, icon) {
+    document.getElementById('mon-modal-title').textContent = 'ערוך קישור';
+    document.getElementById('mon-id').value = id;
+    document.getElementById('mon-name').value = name;
+    document.getElementById('mon-category').value = category;
+    document.getElementById('mon-desc').value = desc;
+    document.getElementById('mon-url').value = url;
+    document.getElementById('mon-icon').value = icon;
+    showModal('modal-add-monitoring');
+}
+function editContact(id, name, role, phone, email, teams, icon, specialty) {
+    document.getElementById('contact-modal-title').textContent = 'ערוך איש קשר';
+    document.getElementById('contact-id').value = id;
+    document.getElementById('contact-name').value = name;
+    document.getElementById('contact-role').value = role;
+    document.getElementById('contact-phone').value = phone;
+    document.getElementById('contact-email').value = email;
+    document.getElementById('contact-teams').value = teams;
+    document.getElementById('contact-icon').value = icon;
+    document.getElementById('contact-specialty').value = specialty;
+    showModal('modal-add-contact');
+}
+function editUser(username, fullname, email, role) {
+    document.getElementById('user-modal-title').textContent = 'ערוך משתמש';
+    document.getElementById('user-id').value = username;
+    document.getElementById('user-username').value = username;
+    document.getElementById('user-username').readOnly = true;
+    document.getElementById('user-fullname').value = fullname;
+    document.getElementById('user-email').value = email;
+    document.getElementById('user-role').value = role;
+    document.getElementById('user-pass-hint').textContent = '(השאר ריק לשמירת הסיסמה הקיימת)';
+    showModal('modal-add-user');
+}
+</script>

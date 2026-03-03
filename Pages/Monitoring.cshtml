@@ -1,0 +1,30 @@
+@page
+@model MonitoringModel
+@{
+    ViewData["Title"] = "ניטור";
+}
+
+<div class="page-header">
+    <h1>📡 ניטור</h1>
+    <p>קישורים ללוחות מחוונים וכלי ניטור מערכות.</p>
+</div>
+
+@foreach (var category in Model.Categories)
+{
+    <div class="tool-group">
+        <h2 class="tool-group-title">@category</h2>
+        <div class="tools-grid">
+            @foreach (var link in Model.Links.Where(l => l.Category == category))
+            {
+                <a href="@link.Url" class="tool-card" target="_blank" rel="noopener noreferrer">
+                    <div class="tool-icon">@link.Icon</div>
+                    <div class="tool-info">
+                        <h3>@link.Name</h3>
+                        <p>@link.Description</p>
+                    </div>
+                    <span class="tool-ext-badge">↗</span>
+                </a>
+            }
+        </div>
+    </div>
+}

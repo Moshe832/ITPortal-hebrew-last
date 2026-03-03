@@ -1,0 +1,32 @@
+[
+  {
+    "Id": "1",
+    "Name": "ישראל ישראלי",
+    "Role": "מנהל IT",
+    "Phone": "050-1234567",
+    "Email": "israel@company.local",
+    "Teams": "israel.israeli",
+    "Icon": "👨‍💻",
+    "Specialty": "תשתיות ורשתות"
+  },
+  {
+    "Id": "2",
+    "Name": "שרה כהן",
+    "Role": "מהנדסת מערכות",
+    "Phone": "052-7654321",
+    "Email": "sara@company.local",
+    "Teams": "sara.cohen",
+    "Icon": "👩‍💻",
+    "Specialty": "אבטחת מידע"
+  },
+  {
+    "Id": "3",
+    "Name": "דוד לוי",
+    "Role": "תמיכה טכנית",
+    "Phone": "054-9876543",
+    "Email": "david@company.local",
+    "Teams": "david.levi",
+    "Icon": "🧑‍💻",
+    "Specialty": "Help Desk ותמיכת משתמשים"
+  }
+]

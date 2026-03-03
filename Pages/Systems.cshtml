@@ -1,0 +1,52 @@
+@page
+@model SystemsModel
+@{
+    ViewData["Title"] = "מערכות";
+}
+
+<div class="page-header">
+    <h1>🗄️ מערכות</h1>
+    <p>רשימת המערכות המנוהלות ופרטי השרתים שלהן.</p>
+</div>
+
+<div class="systems-grid">
+    @foreach (var system in Model.Systems)
+    {
+        <div class="system-card">
+            <div class="system-card-header">
+                <span class="system-icon">@system.Icon</span>
+                <div>
+                    <h2>@system.Name</h2>
+                    <span class="badge badge-@system.StatusClass">@(system.Status switch {
+                        "Operational" => "פעיל",
+                        "Maintenance" => "תחזוקה",
+                        "Degraded" => "תקלה",
+                        _ => system.Status
+                    })</span>
+                </div>
+            </div>
+            <p class="system-desc">@system.Description</p>
+            <table class="server-table">
+                <thead>
+                    <tr>
+                        <th>שרת</th>
+                        <th>כתובת IP</th>
+                        <th>תפקיד</th>
+                        <th>מערכת הפעלה</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var server in system.Servers)
+                    {
+                        <tr>
+                            <td><code>@server.Name</code></td>
+                            <td><code>@server.IpAddress</code></td>
+                            <td>@server.Role</td>
+                            <td>@server.OS</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,50 @@
+[
+  {
+    "Id": "1",
+    "Name": "Main Dashboard",
+    "Description": "Overview of all systems and current health status.",
+    "Url": "https://monitor.company.local",
+    "Icon": "📊",
+    "Category": "Dashboards"
+  },
+  {
+    "Id": "2",
+    "Name": "Network Monitor",
+    "Description": "Real-time network traffic, bandwidth, and device availability.",
+    "Url": "https://network.company.local",
+    "Icon": "📡",
+    "Category": "Dashboards"
+  },
+  {
+    "Id": "3",
+    "Name": "Server Health",
+    "Description": "CPU, memory, and disk usage across all servers.",
+    "Url": "https://servers.company.local",
+    "Icon": "🖥️",
+    "Category": "Infrastructure"
+  },
+  {
+    "Id": "4",
+    "Name": "Backup Status",
+    "Description": "Latest backup job results and storage usage.",
+    "Url": "https://backup.company.local",
+    "Icon": "💾",
+    "Category": "Infrastructure"
+  },
+  {
+    "Id": "5",
+    "Name": "Alerts & Events",
+    "Description": "Active alerts, warnings, and recent event log.",
+    "Url": "https://alerts.company.local",
+    "Icon": "🔔",
+    "Category": "Alerts"
+  },
+  {
+    "Id": "6",
+    "Name": "Security Events",
+    "Description": "SIEM alerts, failed logins, and suspicious activity.",
+    "Url": "https://siem.company.local",
+    "Icon": "🛡️",
+    "Category": "Alerts"
+  }
+]

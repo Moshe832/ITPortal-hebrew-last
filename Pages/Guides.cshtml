@@ -1,0 +1,52 @@
+@page
+@model GuidesModel
+@{
+    ViewData["Title"] = "מדריכים";
+}
+
+<div class="page-header">
+    <h1>📋 מדריכים</h1>
+    <p>נהלים תפעוליים, מדריכי פתרון תקלות והוראות לצוות ה-IT.</p>
+</div>
+
+<div class="guides-filter">
+    @foreach (var cat in Model.Categories)
+    {
+        <span class="filter-tag">@cat</span>
+    }
+</div>
+
+<div class="guides-list">
+    @foreach (var guide in Model.Guides)
+    {
+        <div class="guide-card">
+            <div class="guide-header">
+                <div>
+                    <span class="guide-category">@guide.Category</span>
+                    <h2>@guide.Title</h2>
+                </div>
+                <span class="guide-difficulty difficulty-@guide.DifficultyClass">@(guide.Difficulty switch {
+                    "Beginner" => "מתחיל",
+                    "Intermediate" => "בינוני",
+                    "Advanced" => "מתקדם",
+                    _ => guide.Difficulty
+                })</span>
+            </div>
+            <p class="guide-summary">@guide.Summary</p>
+            <div class="guide-meta">
+                <span>⏱ @guide.EstimatedTime</span>
+                <span>👤 @guide.Author</span>
+                <span>📅 עודכן: @guide.LastUpdated</span>
+            </div>
+            <div class="guide-steps">
+                <h3>שלבים</h3>
+                <ol>
+                    @foreach (var step in guide.Steps)
+                    {
+                        <li>@step</li>
+                    }
+                </ol>
+            </div>
+        </div>
+    }
+</div>

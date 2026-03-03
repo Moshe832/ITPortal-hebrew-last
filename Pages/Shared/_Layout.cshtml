@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - פורטל IT</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+    <link rel="stylesheet" href="~/css/rtl.css" />
+    <link rel="stylesheet" href="~/css/contacts.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/">
+                <span class="brand-icon">⚙</span>
+                פורטל IT
+            </a>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">🏠 בית</a>
+                <a href="/Systems" class="nav-link">🗄️ מערכות</a>
+                <a href="/Guides" class="nav-link">📋 מדריכים</a>
+                <a href="/Tools" class="nav-link">🔧 כלים</a>
+                <a href="/Contacts" class="nav-link">👥 צוות</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a href="/Monitoring" class="nav-link nav-monitoring">📡 ניטור</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a href="/Admin" class="nav-link nav-admin">⚙ ניהול</a>
+                    }
+                    <span class="nav-user">👤 @User.Identity.Name</span>
+                    <a href="/Logout" class="nav-link nav-logout">התנתק</a>
+                }
+                else
+                {
+                    <a href="/Login" class="nav-link nav-login">כניסה</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; @DateTime.Now.Year פורטל IT &mdash; לשימוש פנימי בלבד</p>
+    </footer>
+</body>
+</html>

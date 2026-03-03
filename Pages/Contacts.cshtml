@@ -1,0 +1,44 @@
+@page
+@model ContactsModel
+@{
+    ViewData["Title"] = "אנשי קשר";
+}
+
+<div class="page-header">
+    <h1>👥 צוות IT</h1>
+    <p>אנשי הקשר של צוות ה-IT — לתמיכה, תקלות ובקשות.</p>
+</div>
+
+<div class="contacts-grid">
+    @foreach (var c in Model.Contacts)
+    {
+        <div class="contact-card">
+            <div class="contact-avatar">@c.Icon</div>
+            <div class="contact-info">
+                <h2>@c.Name</h2>
+                <span class="contact-role">@c.Role</span>
+                <p class="contact-specialty">@c.Specialty</p>
+            </div>
+            <div class="contact-links">
+                @if (!string.IsNullOrEmpty(c.Phone))
+                {
+                    <a href="tel:@c.Phone" class="contact-btn btn-phone">
+                        📞 @c.Phone
+                    </a>
+                }
+                @if (!string.IsNullOrEmpty(c.Email))
+                {
+                    <a href="mailto:@c.Email" class="contact-btn btn-email">
+                        ✉️ @c.Email
+                    </a>
+                }
+                @if (!string.IsNullOrEmpty(c.Teams))
+                {
+                    <a href="msteams:/l/chat/0/0?users=@c.Teams" class="contact-btn btn-teams">
+                        💬 Teams
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

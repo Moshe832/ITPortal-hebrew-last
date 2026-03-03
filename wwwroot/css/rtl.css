@@ -1,0 +1,4 @@
+/* RTL overrides — most RTL is already handled in site.css */
+.main-nav { flex-direction: row-reverse; }
+.header-inner { flex-direction: row-reverse; }
+.notice-box ul { padding-right: 1.25rem; padding-left: 0; }
